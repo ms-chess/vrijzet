@@ -7,7 +7,11 @@ Vrijzet is een eigen site en hoort niet bij Lichess.
 ## Bronnen
 - Schaakcomputer: [Stockfish](https://github.com/niklasf/stockfish.js) 10 (GPL-3), in `stockfish.js`
 - Schaakregels: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2), in `chess.js`
+- Ondertekenen bij het inloggen: [noble-secp256k1](https://github.com/paulmillr/noble-secp256k1) (MIT), in `nostr.js`
 - Puzzels: [Lichess-puzzeldatabase](https://database.lichess.org/#puzzles) (CC0), in `puzzels.csv`
 - Openingsnamen: [chess-openings](https://github.com/lichess-org/chess-openings) (CC0), in `openingen.csv`
 
 De code valt onder de GPL-3, zie `LICENSE`.
+
+## Inloggen
+Er is geen eigen server. Je naam en wachtwoord worden op je toestel omgerekend tot een sleutel (PBKDF2, 800.000 rondes). Je voortgang wordt daarmee versleuteld (AES-GCM) en op openbare Nostr-servers bewaard. Je wachtwoord wordt nooit verstuurd of opgeslagen.
