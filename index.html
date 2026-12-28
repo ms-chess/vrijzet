@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vrijzet</title>
 <meta name="claude:search" content="Nederlandse schaaksite zonder reclame. Je speelt met klok tegen acht computerniveaus of samen op een scherm, lost puzzels op per thema, analyseert met een sterke schaakcomputer, bekijkt openingen, bewaart studies en leert de stukken. Pruimkleurig met een roze bord. Ook te vinden als schaken, chess, schaakserver of leren schaken.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4b1640">
+<meta name="description" content="Schaken, puzzels, lessen en analyse. Gratis en zonder reclame.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Vrijzet">
+<meta property="og:description" content="Schaken, puzzels, lessen en analyse. Gratis en zonder reclame.">
+<meta property="og:url" content="https://ms-chess.github.io/vrijzet/">
+<meta property="og:image" content="https://ms-chess.github.io/vrijzet/deel.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6dfe3,#1d0f1c);--pan:light-dark(#fffafa,#2d1a2b);--pan2:light-dark(#f3d3da,#422740);--ink:light-dark(#36112f,#f9e7ea);--dim:light-dark(#77506d,#c9a5bd);--nav:#4b1640;--acc:light-dark(#c2331a,#ff8a5c);--on:light-dark(#fff,#2a0f12);--li:#fbeaec;--da:#b4607f;--ok:light-dark(#19714a,#6fd3a2);--bad:light-dark(#b8182f,#ff8593)}
@@ -26,10 +39,10 @@ input,textarea{width:100%;min-height:44px;border:2px solid var(--pan2);border-ra
 <body>
 <style>
 nav{background:var(--nav);color:#fff;display:flex;align-items:center;gap:2px;padding:6px max(16px,calc(50vw - 600px));overflow-x:auto}
-nav h1{font-size:25px;margin-right:18px}nav a{color:#fff;text-decoration:none;padding:10px 13px;border-radius:8px;white-space:nowrap}nav a[aria-current]{background:#fff;color:#4b1640;font-weight:600}
+nav h1{font-size:25px;margin-right:18px;display:flex;align-items:center;gap:9px}nav a{color:#fff;text-decoration:none;padding:10px 13px;border-radius:8px;white-space:nowrap}nav a[aria-current]{background:#fff;color:#4b1640;font-weight:600}
 @media(max-width:680px){nav{position:fixed;inset:auto 0 0;z-index:9;padding:4px;justify-content:space-between}nav h1{display:none}nav a{padding:12px 7px;font-size:14px}body{padding-bottom:64px}}
 </style>
-<nav aria-label="Menu"><h1>Vrijzet</h1><a href="#lobby">Spelen</a><a href="#puzzels">Puzzels</a><a href="#leren">Leren</a><a href="#analyse">Analyse</a><a href="#studies">Studies</a><a href="#profiel">Profiel</a></nav>
+<nav aria-label="Menu"><h1><img src="logo.svg" alt="" width="36" height="36">Vrijzet</h1><a href="#lobby">Spelen</a><a href="#puzzels">Puzzels</a><a href="#leren">Leren</a><a href="#analyse">Analyse</a><a href="#studies">Studies</a><a href="#profiel">Profiel</a></nav>
 <style>
 main{max-width:1240px;margin:0 auto;padding:20px 16px 36px}
 #stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,380px);gap:22px;align-items:start}
