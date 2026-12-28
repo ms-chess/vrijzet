@@ -17,13 +17,13 @@ export class Bord{
   addEventListener('pointermove',e=>this.sleep(e));addEventListener('pointerup',e=>this.los(e));addEventListener('pointercancel',()=>{this.d=null;this.rl='';this.nu=null;this.teken()})}
  xy(s){const x=s.charCodeAt(0)-97,y=8-s[1];return this.om?[7-x,7-y]:[x,y]}
  vak(e){const r=this.el.getBoundingClientRect();let x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);if(x<0||y<0||x>7||y>7)return'';if(this.om){x=7-x;y=7-y}return'abcdefgh'[x]+(8-y)}
- zet(fen,w={}){this.p=typeof fen==='string'?leesFen(fen):fen;this.last=w.last||[];this.check=w.check||'';this.arr=w.arr||[];this.hi=w.hi||[];this.eigen=[];if(!w.houd)this.sel='';this.teken()}
+ zet(fen,w={}){this.p=typeof fen==='string'?leesFen(fen):fen;this.last=w.last||[];this.check=w.check||'';this.arr=w.arr||[];this.hi=w.hi||[];this.bd=w.bd||null;this.eigen=[];if(!w.houd)this.sel='';this.teken()}
  teken(){const oud=this.els,nw={},vrij=[];for(const s in oud)if(this.p[s]===oud[s].t)nw[s]=oud[s];else vrij.push([s,oud[s]]);
   for(const s in this.p)if(!nw[s]){const t=this.p[s];let i=vrij.findIndex(([q,o])=>o.t===t&&(this.last[0]===q||this.last[1]===q));if(i<0)i=vrij.findIndex(x=>x[1].t===t);
    if(i>=0)nw[s]=vrij.splice(i,1)[0][1];else{const e=document.createElement('div');e.className='pc';e.t=t;e.innerHTML=t==='*'?ster:stuk(t.toLowerCase(),t<'a'?'w':'b');this.el.append(e);nw[s]=e}}
   vrij.forEach(x=>x[1].remove());this.els=nw;for(const s in nw){const[x,y]=this.xy(s);nw[s].className='pc';nw[s].style.transform=`translate(${x*100}%,${y*100}%)`}
   this.el.querySelectorAll('.q,small').forEach(e=>e.remove());const doel=this.sel?this.c.doel(this.sel):[];let h='';const q=(s,c)=>{const[x,y]=this.xy(s);h+=`<div class="q ${c}" style="transform:translate(${x*100}%,${y*100}%)"></div>`};
-  this.last.forEach(s=>q(s,'l'));if(this.check)q(this.check,'ch');if(this.sel)q(this.sel,'s');this.pre?.forEach(s=>q(s,'pr'));this.hi.forEach(s=>q(s,'hi'));doel.forEach(s=>q(s,'m'+(this.p[s]?' x':'')));
+  this.last.forEach(s=>q(s,'l'));if(this.check)q(this.check,'ch');if(this.sel)q(this.sel,'s');this.pre?.forEach(s=>q(s,'pr'));this.hi.forEach(s=>q(s,'hi'));if(this.bd){const[x,y]=this.xy(this.bd[0]);h+=`<div class="q bdv" style="transform:translate(${x*100}%,${y*100}%)"><i class="bd" style="background:${this.bd[2]}">${this.bd[1]}</i></div>`}doel.forEach(s=>q(s,'m'+(this.p[s]?' x':'')));
   if(this.coord)for(let i=0;i<8;i++){const f=this.om?7-i:i,k=i%2;h+=`<small class="q" style="right:auto;left:${i*12.5+10.4}%;bottom:.6%;color:var(--${k?'da':'li'})">${'abcdefgh'[f]}</small><small style="left:.6%;top:${i*12.5+.7}%;color:var(--${k?'li':'da'})">${this.om?i+1:8-i}</small>`}
   this.el.querySelector('#vl').insertAdjacentHTML('afterend',h);this.pijlen();
   this.el.setAttribute('role','img');this.el.setAttribute('aria-label','Schaakbord. '+Object.entries(this.p).map(([s,t])=>t==='*'?'ster '+s:(t<'a'?'wit ':'zwart ')+{p:'pion',n:'paard',b:'loper',r:'toren',q:'dame',k:'koning'}[t.toLowerCase()]+' '+s).join(', '))}
