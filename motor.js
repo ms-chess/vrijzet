@@ -1,7 +1,10 @@
 // Praat met de schaakcomputer (Stockfish in een Web Worker). Een nieuwe opdracht breekt de vorige af.
+let wasm=typeof WebAssembly==='object';
 const maak=()=>{let w=null,cur=null,nxt=null,klaar=false,opt={};
 const zeg=x=>w.postMessage(x);
-function start(){w=new Worker('stockfish.js');w.onmessage=e=>regel(String(e.data));w.onerror=()=>{motor.stuk=true;cur?.ok(null);nxt?.ok(null);cur=nxt=null};zeg('uci')}
+// Probeert eerst de snelle versie (WebAssembly). Start die niet, dan de gewone.
+function start(){const snel=wasm,x=w=new Worker(snel?'stockfish.wasm.js':'stockfish.js');let tm=0;const mis=()=>{if(w!==x)return;clearTimeout(tm);x.terminate();klaar=false;opt={};cur?.ok(null);cur=null;if(snel){wasm=false;return start()}motor.stuk=true;nxt?.ok(null);nxt=null};
+ x.onmessage=e=>{if(w===x)regel(String(e.data))};x.onerror=mis;if(snel)tm=setTimeout(()=>klaar||mis(),5000);zeg('uci')}
 const zetopt=(n,v)=>{if(opt[n]!==v){opt[n]=v;zeg(`setoption name ${n} value ${v}`)}};
 function volgende(){if(cur||!nxt||!klaar)return;cur=nxt;nxt=null;cur.l=[];const o=cur.o;zetopt('MultiPV',o.multi||1);zetopt('Skill Level',o.skill??20);zeg('position fen '+cur.fen);zeg('go'+(o.diep?' depth '+o.diep:'')+(o.ms?' movetime '+o.ms:''))}
 function regel(t){if(t==='uciok'){klaar=true;return volgende()}

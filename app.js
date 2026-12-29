@@ -1,4 +1,4 @@
-import{Chess}from'./chess.js';import{Bord,stuk,mini}from'./bord.js?v=4';import{motor,kijker}from'./motor.js?v=2';import{LES,THEMA,EIND,loop}from'./lessen.js';import{haal as accHaal,code as accCode,netNaam,AB,ONLINE}from'./account.js?v=1';
+import{Chess}from'./chess.js';import{Bord,stuk,mini}from'./bord.js?v=4';import{motor,kijker}from'./motor.js?v=3';import{LES,THEMA,EIND,loop}from'./lessen.js';import{haal as accHaal,code as accCode,netNaam,AB,ONLINE}from'./account.js?v=1';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const BEGIN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',nl=s=>s.replace(/[NBRQ]/g,c=>({N:'P',B:'L',R:'T',Q:'D'})[c]);
 const NIV=[[400,.5,1,0],[600,.34,1,0],[800,.2,2,0],[1000,.1,3,1],[1300,.03,4,4],[1600,0,6,9],[1900,0,9,14],[2300,0,14,20]];
@@ -111,12 +111,15 @@ const rol=()=>{const z=document.querySelector('.zt'),c=z?.querySelector('[aria-c
 const labZie=j=>{const g=M?.g;if(!g||!S.set.lab||j<0)return'';const t=(j%2===0)===g.start.includes(' w ')?'w':'b';return g.duo||M.uit||t===g.kl?LB[g.lab[j]]?g.lab[j]:'':''};
 function labTeken(j0=-1){const p=$('lab');if(!M?.g||!p)return;const z=M.c.history({verbose:true}),j=[M.i-1,M.i-2].find(labZie),k=j===undefined?'':labZie(j),st=k&&B.p[z[j].to],er=st&&(st<'a')===(z[j].color==='w');p.hidden=!S.set.lab;
  p.innerHTML=k?`${bdg(k)} <b>${nl(z[j].san)}: ${LB[k][0].toLowerCase()}${k==='bril'?'!':'.'}</b> ${LB[k][3]}`:'<span class="dim">Hier zie je hoe goed je zet was.</span>';B.merk(er?[z[j].to,LB[k][1],LB[k][2]]:null,j===j0)}
-async function live(m){if(m.lb||!S.set.lab)return;m.lb=true;const{g,c}=m,peilen=async(i,f)=>m.s[i]||(m.s[i]=await peil(kijker,f,1200));
+// Boekzetten staan in de openingenlijst en krijgen meteen hun label, zonder rekenen.
+function boekLab(m){const{g,c}=m;if(g.start!==BEGIN)return;const h=c.history();let tr=OPEN,n=-1;for(let i=0;i<h.length;i++){tr=tr?.k[h[i].replace(/[+#]/g,'')];if(!tr)break;if(!g.lab[i]){g.lab[i]='boek';n=i}}if(n>=0){bewaar();toonLab(m,n)}}
+function toonLab(m,i){const zt=$('zt');if(!zt||view!=='spel')return;const y=zt.scrollTop;zt.innerHTML=zetrij(m.c.history(),m.i,m.g.start,labZie);zt.scrollTop=y;labTeken(i);const l=labZie(i);if(l==='bril')[659,784,988,1319].forEach((f,q)=>toon(f,.18,q*.08));else if(l==='gew')[659,880].forEach((f,q)=>toon(f,.14,q*.09))}
+async function live(m){if(!S.set.lab)return;boekLab(m);if(m.lb)return;m.lb=true;const{g,c}=m,peilen=async(i,f)=>m.s[i]||(m.s[i]=await peil(kijker,f,1200));
  try{for(;;){const h=c.history({verbose:true});let i=0;while(g.lab[i])i++;if(i>=h.length){if(m.uit||m.s[i]||!await peilen(i,c.fen())||M!==m)break;continue}
   const v0=await peilen(i,h[i].before),e=v0&&await peilen(i+1,h[i].after);if(M!==m||!e||!S.set.lab)break;const v={...v0},u=uci(h[i]);verfijn(v,e,u,new Chess(h[i].after).isCheckmate());
   let tr=g.start===BEGIN?OPEN:null;for(const x of h.slice(0,i+1))tr=tr?.k[x.san.replace(/[+#]/g,'')];const d=verlies(v,e,u);m.d[i]=d;
   g.lab[i]=label({p:{fen:h[i].before,u:i?uci(h[i-1]):''},u,fen:h[i].after},v,na(e),d,m.d[i-1]||0,!!tr);bewaar();
-  const zt=$('zt');if(zt&&view==='spel'){const y=zt.scrollTop;zt.innerHTML=zetrij(c.history(),m.i,g.start,labZie);zt.scrollTop=y;labTeken(i);const l=labZie(i);if(l==='bril')[659,784,988,1319].forEach((f,q)=>toon(f,.18,q*.08));else if(l==='gew')[659,880].forEach((f,q)=>toon(f,.14,q*.09))}}}finally{m.lb=false}}
+  toonLab(m,i)}}finally{m.lb=false}}
 /* ---- Analyse: een boom van zetten ---- */
 const knoop=(p,z)=>({p,san:z?.san||'',u:z?uci(z):'',fen:z?.after||'',k:[],c:''});
 let A=null;

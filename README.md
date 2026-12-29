@@ -5,7 +5,7 @@ Een Nederlandse schaaksite zonder reclame: spelen tegen de computer, puzzels, le
 Vrijzet is een eigen site en hoort niet bij Lichess.
 
 ## Bronnen
-- Schaakcomputer: [Stockfish](https://github.com/niklasf/stockfish.js) 10 (GPL-3), in `stockfish.js`
+- Schaakcomputer: [Stockfish](https://github.com/niklasf/stockfish.js) 10 (GPL-3), in `stockfish.js` en `stockfish.wasm`
 - Schaakregels: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2), in `chess.js`
 - Ondertekenen bij het inloggen: [noble-secp256k1](https://github.com/paulmillr/noble-secp256k1) (MIT), in `nostr.js`
 - Puzzels: [Lichess-puzzeldatabase](https://database.lichess.org/#puzzles) (CC0), in `puzzels.csv`
