@@ -12,6 +12,8 @@ Vrijzet is een eigen site en hoort niet bij Lichess.
 - Zijn de puzzels op je niveau bijna op, dan maakt `maker.js` nieuwe met Stockfish, op je eigen toestel
 - Openingsnamen: [chess-openings](https://github.com/lichess-org/chess-openings) (CC0), in `openingen.csv`
 
+In Leren maakt `oneindig.js` steeds nieuwe oefeningen en eindspelstanden, die eerst worden doorgerekend.
+
 De code valt onder de GPL-3, zie `LICENSE`.
 
 ## Inloggen
