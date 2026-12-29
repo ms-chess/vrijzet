@@ -58,7 +58,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 36px}
 .m::after{content:'';position:absolute;inset:36%;border-radius:50%;background:#36112f88}.m.x::after{inset:5%;background:none;border:5px solid #36112f88}
 #bord small{position:absolute;font-size:clamp(9px,1.2vw,13px);font-weight:700;pointer-events:none;line-height:1}
 #bord .bdv{z-index:3}.bdv .bd{position:absolute;right:2%;top:2%;width:42%;height:42%;border:2px solid #fff;font-size:clamp(11px,1.7vw,18px)}
-.bd{display:inline-grid;place-items:center;min-width:25px;height:25px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;font-size:14px;line-height:1;letter-spacing:-1px;margin-left:4px}.bdv .bd{margin:0;min-width:0}.tel .bd{margin:0 8px 0 0}.tel>span{padding:2px 0}
+.bd{display:inline-grid;place-items:center;min-width:25px;height:25px;border-radius:50%;color:#fff;font-style:normal;font-weight:700;font-size:14px;line-height:1;letter-spacing:-1px;margin-left:4px}.bdv .bd{margin:0;min-width:0}.bd.pop{animation:pop .45s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{from{transform:scale(0)}}#lab{min-height:48px}#lab .bd{margin-left:0}.tel .bd{margin:0 8px 0 0}.tel>span{padding:2px 0}
 #vl{position:absolute;inset:0;width:100%;height:100%;fill:var(--da)}
 #pijl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 #promo{position:absolute;inset:0!important;width:100%!important;height:100%!important;background:#36112fcc;display:flex;align-items:center;justify-content:center;gap:8px;z-index:6;pointer-events:auto!important}#promo button{width:20%;aspect-ratio:1;padding:4px;background:var(--li)}
@@ -85,6 +85,6 @@ label.k{display:flex;justify-content:space-between;align-items:center;min-height
 </style>
 <main><p id="laadt">Het bord wordt klaargezet.</p><div id="page" hidden></div>
 <div id="stage" hidden><section id="left" aria-label="Schaakbord"><div class="pl" id="pb"></div><div id="bw"><div id="balk" hidden><i></i></div><div id="bord"></div></div><div class="pl" id="po"></div></section><aside id="side"></aside></div></main>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>
