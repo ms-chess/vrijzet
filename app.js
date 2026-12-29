@@ -1,4 +1,4 @@
-import{Chess}from'./chess.js';import{Bord,stuk,mini}from'./bord.js?v=4';import{motor,kijker}from'./motor.js?v=3';import{LES,THEMA,EIND,loop}from'./lessen.js';import{haal as accHaal,code as accCode,netNaam,AB,ONLINE}from'./account.js?v=1';
+import{Chess}from'./chess.js';import{Bord,stuk,mini}from'./bord.js?v=5';import{motor,kijker}from'./motor.js?v=3';import{LES,THEMA,EIND,loop}from'./lessen.js';import{haal as accHaal,code as accCode,netNaam,AB,ONLINE}from'./account.js?v=1';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const BEGIN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',nl=s=>s.replace(/[NBRQ]/g,c=>({N:'P',B:'L',R:'T',Q:'D'})[c]);
 const NIV=[[400,.5,1,0],[600,.34,1,0],[800,.2,2,0],[1000,.1,3,1],[1300,.03,4,4],[1600,0,6,9],[1900,0,9,14],[2300,0,14,20]];
