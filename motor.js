@@ -13,4 +13,4 @@ function regel(t){if(t==='uciok'){klaar=true;return volgende()}
 const motor={stuk:false,go(fen,o){return new Promise(ok=>{try{if(!w)start()}catch{this.stuk=true;return ok(null)}if(this.stuk)return ok(null);nxt?.ok(null);nxt={fen,o,ok};if(cur){if(!cur.weg){cur.weg=true;zeg('stop')}}else volgende()})},stop(){nxt?.ok(null);nxt=null;if(cur&&!cur.weg){cur.weg=true;zeg('stop')}}};
 return motor};
 // motor: tegenstander en analyse. kijker: geeft tijdens een partij labels, zonder de tegenstander te storen.
-export const motor=maak(),kijker=maak();
+export const motor=maak(),kijker=maak(),maker=maak();

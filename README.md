@@ -9,6 +9,7 @@ Vrijzet is een eigen site en hoort niet bij Lichess.
 - Schaakregels: [chess.js](https://github.com/jhlywa/chess.js) (BSD-2), in `chess.js`
 - Ondertekenen bij het inloggen: [noble-secp256k1](https://github.com/paulmillr/noble-secp256k1) (MIT), in `nostr.js`
 - Puzzels: [Lichess-puzzeldatabase](https://database.lichess.org/#puzzles) (CC0), in `puzzels.csv`
+- Zijn de puzzels op je niveau bijna op, dan maakt `maker.js` nieuwe met Stockfish, op je eigen toestel
 - Openingsnamen: [chess-openings](https://github.com/lichess-org/chess-openings) (CC0), in `openingen.csv`
 
 De code valt onder de GPL-3, zie `LICENSE`.

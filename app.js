@@ -1,4 +1,4 @@
-import{Chess}from'./chess.js';import{Bord,stuk,mini}from'./bord.js?v=5';import{motor,kijker}from'./motor.js?v=3';import{LES,THEMA,EIND,loop}from'./lessen.js';import{haal as accHaal,code as accCode,netNaam,AB,ONLINE}from'./account.js?v=1';
+import{Chess}from'./chess.js';import{Bord,stuk,mini}from'./bord.js?v=5';import{motor,kijker,maker}from'./motor.js?v=4';import{partij,KAN}from'./maker.js?v=1';import{LES,THEMA,EIND,loop}from'./lessen.js';import{haal as accHaal,code as accCode,netNaam,AB,ONLINE}from'./account.js?v=1';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const BEGIN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',nl=s=>s.replace(/[NBRQ]/g,c=>({N:'P',B:'L',R:'T',Q:'D'})[c]);
 const NIV=[[400,.5,1,0],[600,.34,1,0],[800,.2,2,0],[1000,.1,3,1],[1300,.03,4,4],[1600,0,6,9],[1900,0,9,14],[2300,0,14,20]];
@@ -68,7 +68,7 @@ const klok=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+'
 const lijn=(v,lo,hi)=>{const n=Math.max(1,v.length-1),q=v.map((y,i)=>`${(i/n*300).toFixed(1)},${(98-(y-lo)/(hi-lo||1)*96).toFixed(1)}`);return`<svg class="graf" viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 ${q.join(' ')} 300,100" fill="var(--acc)" opacity=".22"/><polyline points="${q.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`};
 const vandaag=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const kop=(b,o)=>{$('pb').innerHTML=b;$('po').innerHTML=o};
-let view='',tik=0,PUZ=[],OPEN={k:{}},M=null; // M: wat er nu op het bord gebeurt
+let view='',tik=0,PUZ=[],OPEN={k:{}},BEGINS=[],M=null; // M: wat er nu op het bord gebeurt
 const podium=()=>{page.hidden=true;$('stage').hidden=false;ckToon(false)},blad=h=>{$('stage').hidden=true;page.hidden=false;page.innerHTML=h;scrollTo(0,0)};
 const basis={kleur:()=>'',doel:()=>[],zet(){}};
 function stop(){clearInterval(tik);motor.stop();kijker.stop();M=null;B.pre=null;B.pen=false;B.c=basis;balk(null)}
@@ -179,7 +179,20 @@ async function nakijken(){const a=A,l=[a.r];for(let n=a.r;n.k.length;n=n.k[0])l.
 /* ---- Puzzels ---- */
 const zetP=r=>{const c=new Chess(r.f);const z=doe(c,r.z[0]);return{r,c,eerst:z}};
 const dagP=()=>{if(!PUZ.length)return null;const l=PUZ.filter(p=>p.r>900&&p.r<1500),n=Math.floor(new Date(vandaag()+'T12:00').getTime()/864e5);return zetP(l[n*37%l.length])};
-function kiesP(){let l=PUZ.filter(p=>(!S.thema||p.t.includes(S.thema))&&!S.klaar.includes(p.id));if(!l.length)l=PUZ.filter(p=>!S.thema||p.t.includes(S.thema));const e=elo('puzzel');l.sort((a,b)=>Math.abs(a.r-e)-Math.abs(b.r-e));return l[Math.random()*Math.min(12,l.length)|0]}
+// Onbeperkt puzzels: raakt de voorraad op jouw niveau bijna op, dan maakt je eigen toestel nieuwe (zie maker.js).
+// Zelfgemaakte puzzels hebben een id met _ ervoor. v: voorraad, g: al opgelost (zodat dezelfde niet terugkomt).
+let EIG={v:[],g:[]},maakt=false,gemaakt=0;try{const x=JSON.parse(localStorage.getItem('vrijzet-eigen'));if(Array.isArray(x?.v)&&Array.isArray(x.g))EIG={v:x.v.filter(p=>{try{const c=new Chess(p.f);return/^_\w{4}$/.test(p.id)&&p.z.length>1&&p.z.every(u=>doe(c,u))&&Number.isFinite(p.r)&&Array.isArray(p.t)}catch{return false}}),g:x.g.filter(i=>typeof i==='string')}}catch{}
+const WEINIG=40,VOL=80,eigB=()=>{try{localStorage.setItem('vrijzet-eigen',JSON.stringify(EIG))}catch{}};
+const past=p=>!S.thema||p.t.includes(S.thema),vrijP=()=>{const k=new Set(S.klaar);return PUZ.filter(p=>past(p)&&!k.has(p.id)).concat(EIG.v.filter(past))};
+const doelE=()=>Math.max(750,Math.min(1800,elo('puzzel'))),over=()=>{const e=doelE();return vrijP().filter(p=>Math.abs(p.r-e)<=350).length};
+const kanM=()=>!maker.stuk&&(!S.thema||KAN.includes(S.thema)),opP=()=>view==='puzzels'&&!document.hidden&&M?.pz&&!M.R&&kanM();
+async function vulAan(){if(maakt||!opP()||!PUZ.length||over()>=WEINIG)return;maakt=true;voorraad();let t0=Date.now();const door=()=>opP()&&over()<VOL&&Date.now()-t0<6e5;
+ try{while(door()){const begin=Math.random()<.6||!BEGINS.length?PUZ[Math.random()*PUZ.length|0].f:BEGINS[Math.random()*BEGINS.length|0];
+  await partij(maker,begin,doelE(),door,p=>{if(EIG.g.includes(p.id)||EIG.v.some(x=>x.id===p.id))return;EIG.v.push(p);gemaakt++;if(past(p))t0=Date.now();
+   if(EIG.v.length>250){const e=doelE(),ver=x=>Math.abs(x.r-e)+(past(x)?0:1e4);EIG.v.splice(EIG.v.reduce((b,x,i)=>x!==M?.r&&ver(x)>ver(EIG.v[b])?i:b,0),1)}eigB();voorraad()});await new Promise(f=>setTimeout(f,0))}}catch(x){console.error(x)}finally{maker.stop();maakt=false;voorraad()}}
+function voorraad(){const p=$('voor');if(!p)return;const n=over(),tm=S.thema?' van dit thema':'';p.textContent=`Nog ${mv(n,'puzzel','puzzels')}${tm} op jouw niveau.`+(maakt?` Je toestel maakt nu nieuwe${gemaakt?` (al ${gemaakt} gemaakt)`:''}.`:!kanM()&&n<WEINIG?' Van dit thema kan ik geen nieuwe maken. Kies een ander thema voor onbeperkt puzzels.':'')}
+document.addEventListener('visibilitychange',()=>vulAan());
+function kiesP(){let l=vrijP();const vorige=M?.r;if(l.length>1)l=l.filter(p=>p!==vorige);if(!l.length)l=PUZ.filter(past);const e=elo('puzzel');l.sort((a,b)=>Math.abs(a.r-e)-Math.abs(b.r-e));return l[Math.random()*Math.min(12,l.length)|0]}
 function puzzel(soort='oefen',R=null,p=null){if(!PUZ.length){podium();side.innerHTML='<p>De puzzels konden niet geladen worden. Vernieuw de pagina.</p>';return}podium();const x=p||zetP(kiesP());M={pz:true,...x,soort,R,j:1,af:false,wacht:true,mis:false,telt:false};const m=M;B.om=x.c.turn()==='b';B.pre=null;B.pen=false;balk(null);
  B.c={kleur:()=>m.wacht||m.af?'':m.c.turn(),doel:s=>doelen(m.c,s),zet:(a,b,q)=>antwoord(m,a+b+q)};B.zet(m.r.f);kop('',R?`Goed: ${R.n}`:'');tekenP();setTimeout(()=>{if(M!==m)return;m.wacht=false;toon(400);standP()},R?200:500)}
 const standP=()=>{const z=M.c.history({verbose:true}).at(-1)||M.eerst;B.zet(M.c.fen(),{last:z?[z.from,z.to]:[],check:schaakVak(M.c)});puzTeken()};
@@ -188,17 +201,17 @@ const puzSoort=(m,z,vorig)=>m.c.isCheckmate()?'best':offer(m.c.fen(),z)?'bril':z
 function puzLab(m,k,z){if(!S.set.lab)return;m.lab={k,z};puzTeken(true);if(k==='bril')[659,784,988,1319].forEach((f,q)=>toon(f,.18,q*.08))}
 function puzTeken(pop){const l=M?.lab,p=$('plab');if(l&&S.set.lab){const s=B.p[l.z.to],er=s&&(s<'a')===(l.z.color==='w');B.merk(er?[l.z.to,LB[l.k][1],LB[l.k][2]]:null,pop);if(p)p.innerHTML=`${bdg(l.k)} <b>${nl(l.z.san)}: ${LB[l.k][0].toLowerCase()}${l.k==='bril'?'!':'.'}</b> ${LB[l.k][3]}`}else if(p)p.innerHTML=''}
 async function puzFout(m,z,goed){const na1=new Chess(z.after),v=await peil(kijker,z.before,1200),x=v&&await peil(kijker,na1.fen(),1200);if(!x||M!==m||m.fz!==z)return;const u=uci(z);verfijn(v,x,u,na1.isCheckmate());if(u===v.z)v.z=goed;const k=label({p:{fen:z.before,u:''},u,fen:z.after},v,na(x),verlies(v,x,u),0,false);puzLab(m,/mis|onn|fout|blun/.test(k)?k:'onn',z)}
-function telP(m,ok){if(m.telt)return;m.telt=true;if(m.soort==='storm'||m.soort==='reeks')return;const e=elo('puzzel'),d=Math.round(32*((ok?1:0)-1/(1+10**((m.r.r-e)/400))));m.d=Math.max(100,e+d)-e;punt('puzzel',e+m.d);if(ok&&!S.klaar.includes(m.r.id))S.klaar.push(m.r.id);if(ok&&m.soort==='dag'&&S.dag!==vandaag()){const g=new Date();g.setDate(g.getDate()-1);S.reeksdag=S.dag===vandaag(g)?S.reeksdag+1:1;S.dag=vandaag()}bewaar()}
+function telP(m,ok){if(m.telt)return;m.telt=true;if(m.soort==='storm'||m.soort==='reeks')return;const e=elo('puzzel'),d=Math.round(32*((ok?1:0)-1/(1+10**((m.r.r-e)/400))));m.d=Math.max(100,e+d)-e;punt('puzzel',e+m.d);if(ok&&m.r.id[0]==='_'){EIG.v=EIG.v.filter(p=>p.id!==m.r.id);EIG.g.push(m.r.id);EIG.g=EIG.g.slice(-3000);eigB()}else if(ok&&!S.klaar.includes(m.r.id))S.klaar.push(m.r.id);if(ok&&m.soort==='dag'&&S.dag!==vandaag()){const g=new Date();g.setDate(g.getDate()-1);S.reeksdag=S.dag===vandaag(g)?S.reeksdag+1:1;S.dag=vandaag()}bewaar()}
 function antwoord(m,u){const goed=m.r.z[m.j],vorig=m.c.history({verbose:true}).at(-1)||m.eerst,z=doe(m.c,u);m.fz=null;m.lab=null;if(!z)return standP();const ok=uci(z)===goed||m.c.isCheckmate();
  if(!ok){toon(170,.2);telP(m,false);standP();m.wacht=true;if(m.R){if(m.soort==='reeks')return klaarR(m.R);m.R.x++;m.R.eind-=1e4;return setTimeout(()=>M===m&&volgR(m.R),450)}m.mis=true;tekenP();if(S.set.lab){m.fz=z;puzFout(m,z,goed)}return setTimeout(()=>{if(M!==m)return;m.c.undo();m.wacht=false;standP()},900)}
  m.mis=false;m.j++;toon(z.captured?300:520);standP();puzLab(m,puzSoort(m,z,vorig),z);if(m.j>=m.r.z.length||m.c.isCheckmate()){telP(m,true);m.af=true;toon(784,.15,.09);if(m.R){m.R.n++;return setTimeout(()=>M===m&&volgR(m.R),260)}return tekenP()}
  m.wacht=true;tekenP();setTimeout(()=>{if(M!==m)return;doe(m.c,m.r.z[m.j++]);m.wacht=false;toon(400);standP()},380)}
 const themaN=t=>THEMA.find(x=>x[0]===t)?.[1];
-function tekenP(){tekenP0();puzTeken()}
+function tekenP(){tekenP0();puzTeken();voorraad();vulAan()}
 function tekenP0(){const m=M,k=m.c.turn(),wie=B.om?'Zwart':'Wit';if(m.R){side.innerHTML=`<h2>${m.soort==='storm'?'Puzzelstorm':'Puzzelreeks'}</h2><div class="duo"><div>Goed<div class="big">${m.R.n}</div></div>${m.soort==='storm'?`<div>Tijd<div class="big" id="rk">${klok(m.R.eind-Date.now())}</div></div>`:''}</div><p>${wie} is aan zet.</p><p class="dim">${m.soort==='storm'?'Een foute zet kost 10 seconden.':'Eén foute zet en je reeks is voorbij.'}</p><button data-a="stopR">Stoppen</button>`;return}
  side.innerHTML=`<div><h2>${m.af?m.gezien?'Dit was de oplossing':'Goed!':m.mis?'Dat is het niet':wie+' is aan zet'}</h2><p>${m.af?'':m.mis?'Probeer iets anders.':'Zoek de beste zet.'}</p></div><p id="plab" role="status"></p>${m.d!==undefined?`<p>Puzzel-Elo: <b>${m.d>=0?'+':'−'}${Math.abs(m.d)}</b>, nu <b>${elo('puzzel')}</b></p>`:`<p class="dim">Jouw puzzel-Elo is ${elo('puzzel')}.</p>`}
- ${m.af?`<p class="dim">Niveau ${m.r.r}. Thema: ${m.r.t.map(themaN).filter(Boolean).join(', ')}.</p>${m.r.t.map(t=>THEMA.find(x=>x[0]===t)).filter(x=>x&&!/^(endgame|opening)$/.test(x[0])).slice(0,2).map(x=>`<p><b>${x[1]}:</b> ${x[2]}</p>`).join('')}<button class="go" data-a="volgP">Volgende puzzel</button><button data-a="pzA">Bekijk met de computer</button>`:'<div class="row"><button data-a="hint">Hint</button><button data-a="los">Toon oplossing</button></div>'+penk()}
- <label for="th" class="dim">Thema</label><select id="th"><option value="">Alles door elkaar</option>${THEMA.map(t=>`<option value="${t[0]}" ${S.thema===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select>
+ ${m.af?`<p class="dim">${m.r.id[0]==='_'?'Nieuw: deze puzzel is op je eigen toestel gemaakt. Geschat niveau':'Niveau'} ${m.r.r}.${m.r.t.some(themaN)?` Thema: ${m.r.t.map(themaN).filter(Boolean).join(', ')}.`:''}</p>${m.r.t.map(t=>THEMA.find(x=>x[0]===t)).filter(x=>x&&!/^(endgame|opening)$/.test(x[0])).slice(0,2).map(x=>`<p><b>${x[1]}:</b> ${x[2]}</p>`).join('')}<button class="go" data-a="volgP">Volgende puzzel</button><button data-a="pzA">Bekijk met de computer</button>`:'<div class="row"><button data-a="hint">Hint</button><button data-a="los">Toon oplossing</button></div>'+penk()}
+ <p class="dim" id="voor"></p><label for="th" class="dim">Thema</label><select id="th"><option value="">Alles door elkaar</option>${THEMA.map(t=>`<option value="${t[0]}" ${S.thema===t[0]?'selected':''}>${t[1]}</option>`).join('')}</select>
  <div class="row"><button data-a="storm">Storm, record ${S.storm}</button><button data-a="reeks">Reeks, record ${S.reeks}</button></div>`}
 function startR(soort){clearInterval(tik);const l=[];for(let r=500;r<2900;r+=soort==='storm'?28:55){const v=PUZ.filter(p=>Math.abs(p.r-r)<70);if(v.length)l.push(v[Math.random()*v.length|0])}const R={soort,l:[...new Set(l)],n:0,x:0,eind:Date.now()+18e4};if(soort==='storm')tik=setInterval(()=>{if(M?.R!==R)return clearInterval(tik);const ms=R.eind-Date.now();if($('rk'))$('rk').textContent=klok(ms);if(ms<=0)klaarR(R)},200);volgR(R)}
 const volgR=R=>{const p=R.l[R.n+R.x];p?puzzel(R.soort,R,zetP(p)):klaarR(R)};
@@ -249,5 +262,5 @@ document.querySelector('nav').addEventListener('click',e=>{const a=e.target.clos
 const haal=async f=>{const r=await fetch(f);if(!r.ok)throw 0;return(await r.text()).trim().split('\n').slice(1)};
 const[p,o]=await Promise.allSettled([haal('puzzels.csv'),haal('openingen.csv')]);
 if(p.value)PUZ=p.value.map(l=>{const[id,f,z,r,t]=l.split(',');return{id,f,z:z.split(' '),r:+r,t:t.split(' ')}});
-if(o.value)for(const l of o.value){const[e,n,z]=l.split(';');let t=OPEN;for(const s of z.split(' ')){const k=s.replace(/[+#]/g,'');t=t.k[k]??={k:{},a:0};t.a++}t.e=e;t.n=n}
+if(o.value)for(const l of o.value){const[e,n,z]=l.split(';');BEGINS.push(z.split(' '));let t=OPEN;for(const s of z.split(' ')){const k=s.replace(/[+#]/g,'');t=t.k[k]??={k:{},a:0};t.a++}t.e=e;t.n=n}
 $('laadt').remove();telInit();if(!S.acc)bewaar();toonV();accNav();if(S.acc)accLater(800);
