@@ -148,7 +148,7 @@ function tnZet(m){const g=S.spel,t=g?.tn;if(!t?.net||m.r!==t.r||t.klaar)return;c
   m={...m,t:'partij',u:[...g.u,m.m]}}
  if(m.t==='partij'){const zelfde=g.u.every((u,i)=>i>=m.u.length||u===m.u[i]);if(zelfde&&m.u.length<=g.u.length||!zelfde&&g.kl==='w')return;const c=new Chess();for(const u of m.u)if(!doe(c,u))return;const oud=g.u.length;g.u=[...m.u];if(m.kl&&!hier){const v=Date.now()-(g.l||Date.now());g.k[oud%2]-=v;g.l=Date.now()}kl();if(m.kl&&m.u.length-oud>1)g.k[1-oi]=Math.min(g.k[1-oi],m.kl[1-oi]);g.lab=[];bewaar();if(hier){hier.uit={};spel()}else if(c.isGameOver())naar('spel')}}
 setInterval(()=>{const t=S.spel?.tn;if(t?.net&&C.D)C.stuur({t:'tik',r:t.r,n:S.spel.u.length})},5000);
-function toernooi(){tnKey='';tnZeker=false;S.tnm??=gokNaam();blad('<div id="tn" class="stap" style="max-width:760px;margin:0 auto"></div>');if(!C.D)C.kijk(true);tnTeken()}
+function toernooi(){tnKey='';tnZeker=false;S.tnm??=gokNaam();blad('<div id="tn" class="stap" style="width:100%;max-width:760px;margin:0 auto"></div>');if(!C.D)C.kijk(true);tnTeken()}
 const pt=x=>String(x).replace('.5','½').replace(/^0½/,'½'),tnNaam=(p,ik)=>`${naam(p.nm)}${ik?' (jij)':p.bot?' <span class="dim">bot</span>':p.weg?' <span class="dim">weg, bot speelt verder</span>':''}`;
 function tnLijst(){const l=C.lobby();return l.map(x=>`<div><span><b>${naam(x.nm)}</b><small>${x.a} van ${x.n} spelers, ${TEMPO[x.tc].join('+')}</small></span><button class="go" data-a="tnmee" data-v="${x.c}">Doe mee</button></div>`).join('')||`<p class="dim">${C.op?'Er is nu geen open competitie. Maak er zelf een, dan kunnen anderen meedoen.':'Verbinding maken…'}</p>`}
 // Tekent alleen opnieuw als er echt iets anders is. Anders kan een klik op een knop verloren gaan.
