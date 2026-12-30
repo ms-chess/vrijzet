@@ -11,19 +11,24 @@ const ster='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5l4.600 10 
 export const leesFen=f=>{const o={};f.split(' ')[0].split('/').forEach((r,y)=>{let x=0;for(const c of r)if(c>0)x+=+c;else o['abcdefgh'[x++]+(8-y)]=c});return o};
 export const mini=(fen,om)=>{const o=leesFen(fen);let h='';for(let i=0;i<64;i++)h+=`<rect x="${i%8*40}" y="${(i>>3)*40}" width="40" height="40" fill="var(--${(i%8+(i>>3))%2?'da':'li'})"/>`;for(const s in o){let x=s.charCodeAt(0)-97,y=8-s[1];if(om){x=7-x;y=7-y}h+=stuk(o[s].toLowerCase(),o[s]<'a'?'w':'b',`x="${x*40}" y="${y*40}" width="40" height="40"`)}return`<svg viewBox="0 0 320 320" aria-hidden="true">${h}</svg>`};
 export class Bord{
- constructor(el){this.el=el;this.om=false;this.p={};this.els={};this.last=[];this.arr=[];this.eigen=[];this.hi=[];this.sel='';this.pre=null;this.check='';this.coord=true;this.c={kleur:()=>'',doel:()=>[],zet(){}};
+ constructor(el){this.el=el;this.om=false;this.p={};this.els={};this.last=[];this.arr=[];this.eigen=[];this.hi=[];this.sel='';this.pre=[];this.echt={};this.check='';this.coord=true;this.c={kleur:()=>'',doel:()=>[],zet(){}};
   el.innerHTML=`<svg id="vl" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><path d="${Array.from({length:64},(_,i)=>(i+(i>>3))%2?`M${i%8} ${i>>3}h1v1h-1z`:'').join('')}"/></svg>`+'<svg id="pijl" viewBox="0 0 8 8"></svg><div id="promo" hidden></div>';this.sv=el.querySelector('#pijl');this.pr=el.lastChild;
   el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('pointerdown',e=>this.neer(e));
   addEventListener('pointermove',e=>this.sleep(e));addEventListener('pointerup',e=>this.los(e));addEventListener('pointercancel',()=>{this.d=null;this.rl='';this.nu=null;this.teken()})}
  xy(s){const x=s.charCodeAt(0)-97,y=8-s[1];return this.om?[7-x,7-y]:[x,y]}
  vak(e){const r=this.el.getBoundingClientRect();let x=Math.floor((e.clientX-r.left)/r.width*8),y=Math.floor((e.clientY-r.top)/r.height*8);if(x<0||y<0||x>7||y>7)return'';if(this.om){x=7-x;y=7-y}return'abcdefgh'[x]+(8-y)}
- zet(fen,w={}){this.p=typeof fen==='string'?leesFen(fen):fen;this.last=w.last||[];this.check=w.check||'';this.arr=w.arr||[];this.hi=w.hi||[];this.bd=w.bd||null;this.eigen=[];if(!w.houd)this.sel='';this.teken()}
+ // De pre-zetten staan in een rij. Op het bord zie je de stand alsof ze al gedaan zijn.
+ // Een pre-zet waarvan het stuk intussen geslagen is, wordt overgeslagen.
+ metPre(){const p={...this.echt},k=this.c.kleur();for(const[a,b]of this.pre){const t=p[a];if(!t||t==='*'||(t<'a'?'w':'b')!==k)continue;delete p[a];p[b]=t.toLowerCase()==='p'&&/[18]/.test(b[1])?(t<'a'?'Q':'q'):t;
+   if(t.toLowerCase()==='k'&&a[0]==='e'&&'cg'.includes(b[0])&&a[1]===b[1]){const van=(b[0]==='g'?'h':'a')+a[1],r=t<'a'?'R':'r';if(p[van]===r){delete p[van];p[(b[0]==='g'?'f':'d')+a[1]]=r}}}return p}
+ preWis(){this.pre=[];this.p={...this.echt}}
+ zet(fen,w={}){this.echt=typeof fen==='string'?leesFen(fen):fen;this.p=w.pre&&this.pre.length?this.metPre():this.echt;this.last=w.last||[];this.check=w.check||'';this.arr=w.arr||[];this.hi=w.hi||[];this.bd=w.bd||null;this.eigen=[];if(!w.houd)this.sel='';this.teken()}
  teken(){const oud=this.els,nw={},vrij=[];for(const s in oud)if(this.p[s]===oud[s].t)nw[s]=oud[s];else vrij.push([s,oud[s]]);
   for(const s in this.p)if(!nw[s]){const t=this.p[s];let i=vrij.findIndex(([q,o])=>o.t===t&&(this.last[0]===q||this.last[1]===q));if(i<0)i=vrij.findIndex(x=>x[1].t===t);
    if(i>=0)nw[s]=vrij.splice(i,1)[0][1];else{const e=document.createElement('div');e.className='pc';e.t=t;e.innerHTML=t==='*'?ster:stuk(t.toLowerCase(),t<'a'?'w':'b');this.el.append(e);nw[s]=e}}
   vrij.forEach(x=>x[1].remove());this.els=nw;for(const s in nw){const[x,y]=this.xy(s);nw[s].className='pc';nw[s].style.transform=`translate(${x*100}%,${y*100}%)`}
   this.el.querySelectorAll('.q,small').forEach(e=>e.remove());const doel=this.sel?this.c.doel(this.sel):[];let h='';const q=(s,c)=>{const[x,y]=this.xy(s);h+=`<div class="q ${c}" style="transform:translate(${x*100}%,${y*100}%)"></div>`};
-  this.last.forEach(s=>q(s,'l'));if(this.check)q(this.check,'ch');if(this.sel)q(this.sel,'s');this.pre?.forEach(s=>q(s,'pr'));this.hi.forEach(s=>q(s,'hi'));h+=this.bdh();doel.forEach(s=>q(s,'m'+(this.p[s]?' x':'')));
+  this.last.forEach(s=>q(s,'l'));if(this.check)q(this.check,'ch');if(this.sel)q(this.sel,'s');{const gz=this.p!==this.echt?this.pre:[];new Set(gz.flat()).forEach(s=>q(s,'pr'));if(gz.length>1)new Set(gz.map(x=>x[1])).forEach(s=>{const[x,y]=this.xy(s);h+=`<div class="q prn" style="transform:translate(${x*100}%,${y*100}%)"><i>${gz.map((z,i)=>z[1]===s?i+1:0).filter(Boolean).join(' ')}</i></div>`})}this.hi.forEach(s=>q(s,'hi'));h+=this.bdh();doel.forEach(s=>q(s,'m'+(this.p[s]?' x':'')));
   if(this.coord)for(let i=0;i<8;i++){const f=this.om?7-i:i,k=i%2;h+=`<small class="q" style="right:auto;left:${i*12.5+10.4}%;bottom:.6%;color:var(--${k?'da':'li'})">${'abcdefgh'[f]}</small><small style="left:.6%;top:${i*12.5+.7}%;color:var(--${k?'li':'da'})">${this.om?i+1:8-i}</small>`}
   this.el.querySelector('#vl').insertAdjacentHTML('afterend',h);this.pijlen();
   this.el.setAttribute('role','img');this.el.setAttribute('aria-label','Schaakbord. '+Object.entries(this.p).map(([s,t])=>t==='*'?'ster '+s:(t<'a'?'wit ':'zwart ')+{p:'pion',n:'paard',b:'loper',r:'toren',q:'dame',k:'koning'}[t.toLowerCase()]+' '+s).join(', '))}
@@ -33,13 +38,13 @@ export class Bord{
  van(s){const p=this.p[s],k=this.c.kleur();return p&&p!=='*'&&(k==='*'||k===(p<'a'?'w':'b'))}
  neer(e){if(e.target.closest('#promo'))return;const s=this.vak(e);if(!s)return;e.preventDefault();if(e.button===2||this.pen){this.sel='';this.rl=s;this.rid=e.pointerId;return}if(this.eigen.length){this.eigen=[];this.pijlen()}if(this.c.tik)return this.c.tik(s);
   if(this.sel&&this.sel!==s&&this.c.doel(this.sel).includes(s))return this.doe(this.sel,s);
-  if(this.van(s)){const was=this.sel===s;this.sel=s;this.teken();this.d={s,was,id:e.pointerId,x:e.clientX,y:e.clientY}}else{this.sel='';this.pre=null;this.teken()}}
+  if(this.van(s)){const was=this.sel===s;this.sel=s;this.teken();this.d={s,was,id:e.pointerId,x:e.clientX,y:e.clientY}}else{this.sel='';this.preWis();this.teken()}}
  sleep(e){if(this.rl&&this.rid===e.pointerId){const b=this.vak(e);this.nu=b&&b!==this.rl?[this.rl,b,'#e07b00']:null;return this.pijlen()}const d=this.d;if(!d||d.id!==e.pointerId||!this.els[d.s])return;if(!d.m&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;d.m=true;const r=this.el.getBoundingClientRect(),w=r.width/8,o=this.els[d.s];o.className='pc sleep';o.style.transform=`translate(${e.clientX-r.left-w/2}px,${e.clientY-r.top-w/2}px)`;const t=this.vak(e);this.licht(t!==d.s&&this.c.doel(d.s).includes(t)?t:'')}
  // Laat tijdens het slepen zien op welk vak je stuk terechtkomt. Niets licht op als de zet niet kan.
  licht(s){const o=this.el.querySelector('.op-vak');if((o?.dataset.s||'')===s)return;o?.remove();if(!s)return;const[x,y]=this.xy(s);this.el.querySelector('#vl').insertAdjacentHTML('afterend',`<div class="q op-vak" data-s="${s}" style="transform:translate(${x*100}%,${y*100}%)"></div>`)}
  los(e){if(this.rl){if(this.rid!==e.pointerId)return;const b=this.vak(e),a=this.rl;this.rl='';this.nu=null;if(!b)return this.pijlen();const i=this.eigen.findIndex(x=>x[0]===a&&x[1]===b);i<0?this.eigen.push([a,b,'#e07b00']):this.eigen.splice(i,1);return this.pijlen()}
   const d=this.d;if(!d||d.id!==e.pointerId)return;this.d=null;if(d.m){const t=this.vak(e);if(t&&t!==d.s&&this.c.doel(d.s).includes(t))return this.doe(d.s,t);this.teken()}else if(d.was){this.sel='';this.teken()}}
- doe(a,b){const p=this.p[a];this.sel='';if(this.c.isPre?.()){this.pre=[a,b];return this.teken()}
+ doe(a,b){const p=this.p[a];this.sel='';if(this.c.isPre?.()){this.pre.push([a,b]);this.p=this.metPre();return this.teken()}
   if(p&&p.toLowerCase()==='p'&&(b[1]==='8'||b[1]==='1')&&!this.c.geenPromo){const k=p<'a'?'w':'b';this.teken();this.pr.hidden=false;this.pr.innerHTML=['q','n','r','b'].map((x,i)=>`<button data-p="${x}" aria-label="${['dame','paard','toren','loper'][i]}">${stuk(x,k)}</button>`).join('');this.pr.onclick=e=>{const x=e.target.closest('button')?.dataset.p;this.pr.hidden=true;if(x)this.c.zet(a,b,x);else this.teken()};return}
   this.c.zet(a,b,'q')}
 }
