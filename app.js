@@ -1,4 +1,4 @@
-import{Chess}from'./chess.js';import{Bord,stuk,mini}from'./bord.js?v=6';import{edit,stopEdit,filmBezig,warm,laadEigen,eigenNummer,eigenNaam,TR,YTR,ytId,ytZet,klaarNr,stopBeat,beatSpeelt,luister}from'./edit.js?v=5';import{motor,kijker,maker}from'./motor.js?v=4';import{partij,KAN}from'./maker.js?v=1';import{oefening,eindspel}from'./oneindig.js?v=1';import{Competitie,TEMPO,CODE,naam,naamOk,gokNaam,stand}from'./competitie.js?v=1';import{LES,THEMA,EIND,loop}from'./lessen.js';import{haal as accHaal,code as accCode,netNaam,AB,ONLINE}from'./account.js?v=1';
+import{Chess}from'./chess.js';import{Bord,stuk,mini}from'./bord.js?v=6';import{edit,stopEdit,filmBezig,warm,laadEigen,eigenNummer,eigenNaam,TR,YTR,ytId,ytZet,klaarNr,stopBeat,beatSpeelt,luister}from'./edit.js?v=6';import{motor,kijker,maker}from'./motor.js?v=4';import{partij,KAN}from'./maker.js?v=1';import{oefening,eindspel}from'./oneindig.js?v=1';import{Competitie,TEMPO,CODE,naam,naamOk,gokNaam,stand}from'./competitie.js?v=1';import{LES,THEMA,EIND,loop}from'./lessen.js';import{haal as accHaal,code as accCode,netNaam,AB,ONLINE}from'./account.js?v=1';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const BEGIN='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',nl=s=>s.replace(/[NBRQ]/g,c=>({N:'P',B:'L',R:'T',Q:'D'})[c]);
 const NIV=[[400,.5,1,0],[600,.34,1,0],[800,.2,2,0],[1000,.1,3,1],[1300,.03,4,4],[1600,0,6,9],[1900,0,9,14],[2300,0,14,20]];
@@ -332,4 +332,4 @@ const haal=async f=>{const r=await fetch(f);if(!r.ok)throw 0;return(await r.text
 const[p,o]=await Promise.allSettled([haal('puzzels.csv'),haal('openingen.csv')]);
 if(p.value)PUZ=p.value.map(l=>{const[id,f,z,r,t]=l.split(',');return{id,f,z:z.split(' '),r:+r,t:t.split(' ')}});
 if(o.value)for(const l of o.value){const[e,n,z]=l.split(';');BEGINS.push(z.split(' '));let t=OPEN;for(const s of z.split(' ')){const k=s.replace(/[+#]/g,'');t=t.k[k]??={k:{},a:0};t.a++}t.e=e;t.n=n}
-$('laadt').remove();telInit();if(!S.acc)bewaar();if(S.spel?.tn&&!S.tn)S.spel=null;C.herstel(S.tn);toonV();accNav();if(S.acc)accLater(800);
+$('laadt').remove();telInit();if(!S.acc)bewaar();if(S.set.pt==='yt:JPDQAjDURA0')S.set.pt='yt:sUidFU1nPr8';if(S.spel?.tn&&!S.tn)S.spel=null;C.herstel(S.tn);toonV();accNav();if(S.acc)accLater(800);

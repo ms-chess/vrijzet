@@ -1,6 +1,6 @@
 // Edits bij goede zetten. Bij mat en briljante zetten een 3D-film (cinema.js), bij schaak en geweldige zetten een korte versie op het bord.
 import{stuk}from'./bord.js?v=6';import{speel,tik,kras,TR}from'./muziek.js?v=2';
-import{YTR,ytId,klaarzetten,speelYt,stopYt,zachtYt,tijdYt,kan,hoor,reden}from'./yt.js?v=2';
+import{YTR,ytId,klaarzetten,speelYt,stopYt,zachtYt,tijdYt,kan,hoor,reden}from'./yt.js?v=3';
 export{TR,YTR,ytId,klaarzetten};
 let ac,lim,eigen=null,nu=null,mod=null;
 const Ac=()=>{if(!ac){ac=new AudioContext();lim=ac.createGain();lim.gain.value=.6;lim.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
