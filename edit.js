@@ -26,16 +26,16 @@ export async function mp3Weg(k){await db('delete',k);if(eigen?.k===k)eigen=null}
 export async function mp3Klaar(k){try{let l=await db('getAllKeys');if(!l.length)return null;if(!k){if(l.length>1)l=l.filter(x=>x!==eigen?.k);k=l[Math.random()*l.length|0]}if(eigen?.k===k)return eigen;const x=await db('get',k);Ac();const buf=await ac.decodeAudioData(await x.b.arrayBuffer());return eigen={k,buf,drop:x.drop??zoekDrop(buf.getChannelData(0),buf.sampleRate),naam:x.naam}}catch{return null}}
 /* ---- Meegeleverde phonks (zie phonk/BRONNEN.md) ---- */
 export const NET=[
-{f:'automotivo',naam:'Automotivo Drop',door:'Tweenslop Maker',bpm:138,drop:3.478,eind:17.391,kleur:'#21e6c1'},
-{f:'stutter',naam:'Stutter Chaos',door:'Tweenslop Maker',bpm:142,drop:3.38,eind:16.901,kleur:'#ff2e63'},
-{f:'industrial2',naam:'Industrial 808 (2)',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff8a00'},
-{f:'industrial3',naam:'Industrial 808 (3)',door:'Fox72z',bpm:133,drop:5,eind:33.872,kleur:'#b14bff'},
-{f:'industrial4',naam:'Industrial 808 (4)',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff2e63'},
-{f:'industrial6',naam:'Industrial 808 (6)',door:'Fox72z',bpm:135,drop:5,eind:33.444,kleur:'#21e6c1'},
-{f:'industrial7',naam:'Industrial 808 (7)',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff8a00'},
-{f:'wave1',naam:'Phonk Wave (1)',door:'Fox72z',bpm:120,drop:5,eind:37,kleur:'#b14bff'},
-{f:'wave3',naam:'Phonk Wave (3)',door:'Fox72z',bpm:120,drop:5,eind:37,kleur:'#ff2e63'},
-{f:'wave5',naam:'Phonk Wave (5)',door:'Fox72z',bpm:133,drop:5,eind:33.872,kleur:'#21e6c1'}];
+{f:'automotivo',naam:'Automotivo Earrape Drop',door:'Tweenslop Maker',bpm:138,drop:3.478,eind:17.391,kleur:'#21e6c1'},
+{f:'stutter',naam:'HUSS Stutter Chaos',door:'Tweenslop Maker',bpm:142,drop:3.38,eind:16.901,kleur:'#ff2e63'},
+{f:'industrial2',naam:'Industrial 808 Phonk 002',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff8a00'},
+{f:'industrial3',naam:'Industrial 808 Phonk 003',door:'Fox72z',bpm:133,drop:5,eind:33.872,kleur:'#b14bff'},
+{f:'industrial4',naam:'Industrial 808 Phonk 004',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff2e63'},
+{f:'industrial6',naam:'Industrial 808 Phonk 006',door:'Fox72z',bpm:135,drop:5,eind:33.444,kleur:'#21e6c1'},
+{f:'industrial7',naam:'Industrial 808 Phonk 007',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff8a00'},
+{f:'wave1',naam:'Phonk Wave 001',door:'Fox72z',bpm:120,drop:5,eind:37,kleur:'#b14bff'},
+{f:'wave3',naam:'Phonk Wave 003',door:'Fox72z',bpm:120,drop:5,eind:37,kleur:'#ff2e63'},
+{f:'wave5',naam:'Phonk Wave 005',door:'Fox72z',bpm:133,drop:5,eind:33.872,kleur:'#21e6c1'}];
 // Zet het nummer klaar dat bij de keuze hoort: 'net' (door elkaar), 'n:<bestand>' of 'eigen'.
 let wens='',bezig=null;
 export function klaar(t){wens=t;if(past(t)&&!eigen.op)return Promise.resolve(eigen);if(t==='eigen')return mp3Klaar();if(!/^n(et$|:)/.test(t))return Promise.resolve(null);if(bezig?.t===t)return bezig.p;const p=(async()=>{try{const l=NET.filter(x=>t==='net'?x.f!==eigen?.f:'n:'+x.f===t),x=l[Math.random()*l.length|0];if(!x)return null;if(eigen?.f===x.f)return eigen;const r=await fetch(`phonk/${x.f}.mp3`);if(!r.ok)throw 0;Ac();const buf=await ac.decodeAudioData(await r.arrayBuffer());return wens===t?eigen={...x,buf}:null}catch{return null}finally{bezig=null}})();bezig={t,p};return p}
