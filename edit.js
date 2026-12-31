@@ -9,8 +9,8 @@ export const filmBezig=()=>!!nu?.film;
 /* ---- De beat speelt door tot de ander iets heel goeds doet ---- */
 let beat=null,knop=null;
 export const beatSpeelt=()=>!!beat;
-export function stopBeat(met){if(!beat)return;const b=beat;beat=null;b.mz.weg();if(met&&ac)kras(ac,lim);if(knop)knop.hidden=true}
-function start(T,d,eind,t0,x,door){if(!door){stopBeat();return geluid(T,d,eind,t0,x)}stopBeat();const mz=geluid(T,d,eind,t0,{...x,door:true});beat={mz,T};if(!knop){knop=document.createElement('button');knop.type='button';knop.className='beatk';knop.onclick=()=>stopBeat();document.body.append(knop)}knop.hidden=false;knop.textContent=`♫ ${T.eigen?eigen.naam.slice(0,24):T.naam}: stop`;return{weg(){if(beat?.mz===mz)mz.zacht()}}}
+export function stopBeat(met){if(!beat)return;const b=beat;beat=null;b.mz.weg();if(met&&ac)kras(ac,lim);if(knop)knop.hidden=true;if(met&&(wens==='net'||wens==='eigen'))klaar(wens)}
+function start(T,d,eind,t0,x,door){if(!door){stopBeat();return geluid(T,d,eind,t0,x)}stopBeat();const mz=geluid(T,d,eind,t0,{...x,door:true});beat={mz,T};if(!knop){knop=document.createElement('button');knop.type='button';knop.className='beatk';knop.onclick=()=>stopBeat();document.body.append(knop)}knop.hidden=false;knop.textContent=`♫ ${T.naam.slice(0,24)}: stop`;return{weg(){if(beat?.mz===mz)mz.zacht()}}}
 // Luisteren zonder film.
 export function luister(t){Ac();if(beat)return stopBeat();const T=kiesT(t);start(T,0,9,ac.currentTime+.05,{},true)}
 /* ---- Eigen nummer: blijft op dit toestel ---- */
@@ -24,8 +24,24 @@ export async function mp3Erbij(b){Ac();const buf=await ac.decodeAudioData(await 
 export async function mp3Weg(k){await db('delete',k);if(eigen?.k===k)eigen=null}
 // Pakt een nummer uit: een bepaald nummer, of een willekeurig ander nummer dan het vorige.
 export async function mp3Klaar(k){try{let l=await db('getAllKeys');if(!l.length)return null;if(!k){if(l.length>1)l=l.filter(x=>x!==eigen?.k);k=l[Math.random()*l.length|0]}if(eigen?.k===k)return eigen;const x=await db('get',k);Ac();const buf=await ac.decodeAudioData(await x.b.arrayBuffer());return eigen={k,buf,drop:x.drop??zoekDrop(buf.getChannelData(0),buf.sampleRate),naam:x.naam}}catch{return null}}
-function geluid(T,d,eind,t0,x){if(T.eigen){const s=ac.createBufferSource(),g=ac.createGain(),b=eigen;s.buffer=b.buf;s.connect(g).connect(lim);g.gain.setValueAtTime(.9,t0);if(x.door){s.loop=true;s.loopStart=b.drop;s.loopEnd=b.buf.duration;s.start(t0+Math.max(0,d-b.drop),Math.max(0,b.drop-d))}else{g.gain.setValueAtTime(.9,t0+eind-.5);g.gain.linearRampToValueAtTime(.0001,t0+eind);s.start(t0+Math.max(0,d-b.drop),Math.max(0,b.drop-d),eind+.1)}return{zacht(v=.5){g.gain.setTargetAtTime(.9*v,ac.currentTime,.25)},weg(){g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(0,ac.currentTime,.04);try{s.stop(ac.currentTime+.3)}catch{}}}}return speel(ac,lim,T,t0,d,eind,x)}
-const kiesT=t=>t==='eigen'&&eigen?{...TR[0],eigen:true}:TR[+t]||TR[Math.random()*TR.length|0];
+/* ---- Meegeleverde phonks (zie phonk/BRONNEN.md) ---- */
+export const NET=[
+{f:'automotivo',naam:'Automotivo Drop',door:'Tweenslop Maker',bpm:138,drop:3.478,eind:17.391,kleur:'#21e6c1'},
+{f:'stutter',naam:'Stutter Chaos',door:'Tweenslop Maker',bpm:142,drop:3.38,eind:16.901,kleur:'#ff2e63'},
+{f:'industrial2',naam:'Industrial 808 (2)',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff8a00'},
+{f:'industrial3',naam:'Industrial 808 (3)',door:'Fox72z',bpm:133,drop:5,eind:33.872,kleur:'#b14bff'},
+{f:'industrial4',naam:'Industrial 808 (4)',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff2e63'},
+{f:'industrial6',naam:'Industrial 808 (6)',door:'Fox72z',bpm:135,drop:5,eind:33.444,kleur:'#21e6c1'},
+{f:'industrial7',naam:'Industrial 808 (7)',door:'Fox72z',bpm:140,drop:5,eind:32.429,kleur:'#ff8a00'},
+{f:'wave1',naam:'Phonk Wave (1)',door:'Fox72z',bpm:120,drop:5,eind:37,kleur:'#b14bff'},
+{f:'wave3',naam:'Phonk Wave (3)',door:'Fox72z',bpm:120,drop:5,eind:37,kleur:'#ff2e63'},
+{f:'wave5',naam:'Phonk Wave (5)',door:'Fox72z',bpm:133,drop:5,eind:33.872,kleur:'#21e6c1'}];
+// Zet het nummer klaar dat bij de keuze hoort: 'net' (door elkaar), 'n:<bestand>' of 'eigen'.
+let wens='',bezig=null;
+export function klaar(t){wens=t;if(past(t)&&!eigen.op)return Promise.resolve(eigen);if(t==='eigen')return mp3Klaar();if(!/^n(et$|:)/.test(t))return Promise.resolve(null);if(bezig?.t===t)return bezig.p;const p=(async()=>{try{const l=NET.filter(x=>t==='net'?x.f!==eigen?.f:'n:'+x.f===t),x=l[Math.random()*l.length|0];if(!x)return null;if(eigen?.f===x.f)return eigen;const r=await fetch(`phonk/${x.f}.mp3`);if(!r.ok)throw 0;Ac();const buf=await ac.decodeAudioData(await r.arrayBuffer());return wens===t?eigen={...x,buf}:null}catch{return null}finally{bezig=null}})();bezig={t,p};return p}
+const past=t=>eigen&&(t==='eigen'?!eigen.f:t==='net'?!!eigen.f:'n:'+eigen.f===t);
+function geluid(T,d,eind,t0,x){if(T.eigen){const s=ac.createBufferSource(),g=ac.createGain(),b=T.eigen;b.op=true;s.buffer=b.buf;s.connect(g).connect(lim);g.gain.setValueAtTime(.9,t0);if(x.door){s.loop=true;s.loopStart=b.drop;s.loopEnd=b.eind||b.buf.duration;s.start(t0+Math.max(0,d-b.drop),Math.max(0,b.drop-d))}else{g.gain.setValueAtTime(.9,t0+eind-.5);g.gain.linearRampToValueAtTime(.0001,t0+eind);s.start(t0+Math.max(0,d-b.drop),Math.max(0,b.drop-d),eind+.1)}return{zacht(v=.5){g.gain.setTargetAtTime(.9*v,ac.currentTime,.25)},weg(){g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(0,ac.currentTime,.04);try{s.stop(ac.currentTime+.3)}catch{}}}}return speel(ac,lim,T,t0,d,eind,x)}
+const kiesT=t=>past(t)?{...TR[0],bpm:eigen.bpm||TR[0].bpm,kleur:eigen.kleur||TR[0].kleur,naam:eigen.naam,eigen}:TR[+t]||TR[Math.random()*TR.length|0];
 /* ---- Beeld ---- */
 const css=document.createElement('style');css.textContent=`@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
 #bord>.ed{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:hidden}.ed *{pointer-events:none}

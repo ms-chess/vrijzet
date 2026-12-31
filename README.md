@@ -13,7 +13,7 @@ Vrijzet is een eigen site en hoort niet bij Lichess.
 - Openingsnamen: [chess-openings](https://github.com/lichess-org/chess-openings) (CC0), in `openingen.csv`
 
 ## Edits bij goede zetten
-`edit.js` toont bij mat en briljante zetten een 3D-film. `cinema.js` is gemaakt uit `film.src.js` met esbuild en bevat three.js (MIT, © three.js authors). De beats in `muziek.js` worden in de browser zelf gemaakt.
+`edit.js` toont bij mat en briljante zetten een 3D-film. `cinema.js` is gemaakt uit `film.src.js` met esbuild en bevat three.js (MIT, © three.js authors). De beats in `muziek.js` worden in de browser zelf gemaakt. De phonks in `phonk/` zijn vrij te gebruiken, zie `phonk/BRONNEN.md`.
 
 ## Competitie
 `competitie.js` regelt een competitie waarin iedereen één keer tegen iedereen speelt. Lege plekken worden bots. Berichten gaan versleuteld via openbare berichtenservers (`bus.js`). Spelers zien alleen een speelnaam uit een vaste lijst en er is geen chat.
