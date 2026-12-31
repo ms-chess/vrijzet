@@ -1,7 +1,6 @@
 // Edits bij goede zetten. Bij mat en briljante zetten een 3D-film (cinema.js), bij schaak en geweldige zetten een korte versie op het bord.
 import{stuk}from'./bord.js?v=6';import{speel,tik,kras,TR}from'./muziek.js?v=2';
-import{YTR,ytId,klaarzetten,speelYt,stopYt,zachtYt,tijdYt,kan,hoor,reden}from'./yt.js?v=3';
-export{TR,YTR,ytId,klaarzetten};
+export{TR};
 let ac,lim,eigen=null,nu=null,mod=null;
 const Ac=()=>{if(!ac){ac=new AudioContext();lim=ac.createGain();lim.gain.value=.6;lim.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
 // Laadt de 3D-code alvast, zodat de eerste film meteen begint.
@@ -10,27 +9,23 @@ export const filmBezig=()=>!!nu?.film;
 /* ---- De beat speelt door tot de ander iets heel goeds doet ---- */
 let beat=null,knop=null;
 export const beatSpeelt=()=>!!beat;
-export function stopBeat(met){if(!beat)return;const b=beat;beat=null;b.mz.weg(true);if(met&&ac)kras(ac,lim);if(knop)knop.hidden=true}
-function start(T,d,eind,t0,x,door){if(!door){stopBeat();return geluid(T,d,eind,t0,x)}stopBeat();const mz=geluid(T,d,eind,t0,{...x,door:true});beat={mz,T};if(!knop){knop=document.createElement('button');knop.type='button';knop.className='beatk';knop.onclick=()=>stopBeat();document.body.append(knop)}knop.hidden=false;knop.textContent=`♫ ${T.eigen?'Mijn nummer':T.naam}: stop`;return{weg(){if(beat?.mz===mz)mz.zacht()}}}
-// Echte phonk van YouTube. Start op 'aanloop' seconden vóór de drop.
-let yt={online:false,drops:{},eigen:''};export const ytZet=(o,bewaar)=>{yt=o;hoor((id,t)=>{yt.drops[id]=t;bewaar()},()=>{stopEdit();stopBeat();stopYt()})};
-export const dropVan=id=>yt.drops[id]??15;
-const ytT=id=>({...(YTR.find(x=>x.id===id)||{id,naam:'Mijn YouTube-nummer',kleur:'#ff2e63',bpm:130}),yt:true});
-async function startYt(T,aanloop,door,wacht,blijf){stopBeat();const d=dropVan(T.id);if(!await speelYt(T.id,Math.max(0,d-aanloop),d,door,wacht,blijf))return null;const mz={zacht:zachtYt,weg(hard){stopYt(!hard)}};if(door)beat={mz,T};return{weg(){if(!door)stopYt(true);else if(beat?.mz===mz)zachtYt()}}}
+export function stopBeat(met){if(!beat)return;const b=beat;beat=null;b.mz.weg();if(met&&ac)kras(ac,lim);if(knop)knop.hidden=true}
+function start(T,d,eind,t0,x,door){if(!door){stopBeat();return geluid(T,d,eind,t0,x)}stopBeat();const mz=geluid(T,d,eind,t0,{...x,door:true});beat={mz,T};if(!knop){knop=document.createElement('button');knop.type='button';knop.className='beatk';knop.onclick=()=>stopBeat();document.body.append(knop)}knop.hidden=false;knop.textContent=`♫ ${T.eigen?eigen.naam.slice(0,24):T.naam}: stop`;return{weg(){if(beat?.mz===mz)mz.zacht()}}}
 // Luisteren zonder film.
-export function luister(t,fout){Ac();if(beat)return stopBeat();const T=kiesT(t);if(T.yt)return startYt(T,3,true,10000,true).then(x=>{if(!x)fout?.(reden())});start(T,0,9,ac.currentTime+.05,{},true)}
+export function luister(t){Ac();if(beat)return stopBeat();const T=kiesT(t);start(T,0,9,ac.currentTime+.05,{},true)}
 /* ---- Eigen nummer: blijft op dit toestel ---- */
 const DB=()=>new Promise((f,r)=>{const q=indexedDB.open('vrijzet-phonk',1);q.onupgradeneeded=()=>q.result.createObjectStore('n');q.onsuccess=()=>f(q.result);q.onerror=()=>r(q.error)});
 const db=async(m,...a)=>{const d=await DB();return new Promise((f,r)=>{const q=d.transaction('n','readwrite').objectStore('n')[m](...a);q.onsuccess=()=>f(q.result);q.onerror=()=>r(q.error)})};
 // Zoekt de drop: het punt waar het geluid het meest harder wordt.
 export function zoekDrop(d,hz){const n=Math.round(hz/10),e=[];for(let i=0;i+n<=d.length;i+=n){let s=0;for(let j=i;j<i+n;j+=8)s+=d[j]*d[j];e.push(Math.sqrt(s/n*8))}if(e.length<50)return 0;const c=[0];e.forEach((v,i)=>c.push(c[i]+v));const gem=(a,z)=>(c[z]-c[a])/(z-a);let b=0,bs=-9;for(let i=10;i<e.length-30;i++){const s=gem(i,i+30)-.8*gem(Math.max(0,i-15),i);if(s>bs){bs=s;b=i}}for(let i=Math.max(1,b-6),m=0,k=b;i<b+7&&i<e.length;i++){if(e[i]-e[i-1]>m){m=e[i]-e[i-1];k=i}if(i===b+6)b=k}return b/10}
-export async function eigenNummer(bestand,bewaar=true){Ac();const buf=await ac.decodeAudioData(await bestand.arrayBuffer());eigen={buf,drop:zoekDrop(buf.getChannelData(0),buf.sampleRate),naam:bestand.name};if(bewaar)await db('put',{b:bestand,naam:bestand.name},'x').catch(()=>{});return eigen}
-let laden=null;export const laadEigen=()=>laden??=(async()=>{if(eigen)return eigen;try{const x=await db('get','x');return x?await eigenNummer(new File([x.b],x.naam),false):null}catch{return null}})();
-export const eigenNaam=async()=>eigen?.naam||(await db('get','x').catch(()=>null))?.naam||'';
+// Meerdere eigen mp3's. Alleen het nummer dat aan de beurt is, staat uitgepakt in het geheugen.
+export const mp3s=async()=>{try{const k=await db('getAllKeys'),l=[];for(const x of k)l.push({k:x,naam:(await db('get',x)).naam});return l}catch{return[]}};
+export async function mp3Erbij(b){Ac();const buf=await ac.decodeAudioData(await b.arrayBuffer()),drop=zoekDrop(buf.getChannelData(0),buf.sampleRate),k='m'+Date.now()+Math.random();await db('put',{b,naam:b.name.replace(/\.[^.]+$/,''),drop},k);eigen={k,buf,drop,naam:b.name.replace(/\.[^.]+$/,'')};return eigen}
+export async function mp3Weg(k){await db('delete',k);if(eigen?.k===k)eigen=null}
+// Pakt een nummer uit: een bepaald nummer, of een willekeurig ander nummer dan het vorige.
+export async function mp3Klaar(k){try{let l=await db('getAllKeys');if(!l.length)return null;if(!k){if(l.length>1)l=l.filter(x=>x!==eigen?.k);k=l[Math.random()*l.length|0]}if(eigen?.k===k)return eigen;const x=await db('get',k);Ac();const buf=await ac.decodeAudioData(await x.b.arrayBuffer());return eigen={k,buf,drop:x.drop??zoekDrop(buf.getChannelData(0),buf.sampleRate),naam:x.naam}}catch{return null}}
 function geluid(T,d,eind,t0,x){if(T.eigen){const s=ac.createBufferSource(),g=ac.createGain(),b=eigen;s.buffer=b.buf;s.connect(g).connect(lim);g.gain.setValueAtTime(.9,t0);if(x.door){s.loop=true;s.loopStart=b.drop;s.loopEnd=b.buf.duration;s.start(t0+Math.max(0,d-b.drop),Math.max(0,b.drop-d))}else{g.gain.setValueAtTime(.9,t0+eind-.5);g.gain.linearRampToValueAtTime(.0001,t0+eind);s.start(t0+Math.max(0,d-b.drop),Math.max(0,b.drop-d),eind+.1)}return{zacht(v=.5){g.gain.setTargetAtTime(.9*v,ac.currentTime,.25)},weg(){g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(0,ac.currentTime,.04);try{s.stop(ac.currentTime+.3)}catch{}}}}return speel(ac,lim,T,t0,d,eind,x)}
-const kiesT=t=>{if(yt.online&&(t==='mix'||/^yt:/.test(t))){const l=t==='mix'?YTR.filter(x=>kan(x.id)):[],id=t==='mix'?l.length&&l[Math.random()*l.length|0].id:t==='yt:eigen'?yt.eigen:t.slice(3);if(id&&kan(id))return ytT(id)}return t==='eigen'&&eigen?{...TR[0],eigen:true}:TR[+t]||TR[Math.random()*TR.length|0]};
-// Zet het nummer voor de volgende edit alvast klaar.
-let volgende=null;export const klaarNr=t=>{if(!yt.online)return;volgende=kiesT(t);if(volgende.yt)klaarzetten(volgende.id,Math.max(0,dropVan(volgende.id)-2)).catch(()=>{});else volgende=null};
+const kiesT=t=>t==='eigen'&&eigen?{...TR[0],eigen:true}:TR[+t]||TR[Math.random()*TR.length|0];
 /* ---- Beeld ---- */
 const css=document.createElement('style');css.textContent=`@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
 #bord>.ed{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:hidden}.ed *{pointer-events:none}
@@ -47,12 +42,12 @@ let laatste='';
 export function edit(bord,o){const rg=RANG[o.soort];
  // Blijkt een zet waarbij je sloeg ook briljant, dan verandert alleen de tekst in de film.
  if(o.soort==='bril'&&laatste===o.fen){if(nu?.film&&nu.b2)nu.b2.textContent='Briljant!!';return}
- if(nu&&nu.rang>=rg)return;stopEdit();const stil=!o.toch&&matchMedia('(prefers-reduced-motion:reduce)').matches,T=beat?.T||(o.track==='mix'&&volgende&&kan(volgende.id)?volgende:kiesT(o.track));if(rg>=3&&!o.kort&&!stil){laatste=o.fen;return film(o,T,()=>klein(bord,{...o,kort:true},T,stil))}klein(bord,o,T,stil)}
+ if(nu&&nu.rang>=rg)return;stopEdit();const stil=!o.toch&&matchMedia('(prefers-reduced-motion:reduce)').matches,T=beat?.T||kiesT(o.track);if(rg>=3&&!o.kort&&!stil){laatste=o.fen;return film(o,T,()=>klein(bord,{...o,kort:true},T,stil))}klein(bord,o,T,stil)}
 // Zet de videokaart alvast klaar met een film die je niet ziet.
 let warmp=null;export const warm=o=>warmp??=(async()=>{try{const{Film}=await laad(),mob=matchMedia('(pointer:coarse)').matches,F=Film(document.createElement('canvas'),320,180,{fen:'4k3/8/8/8/8/8/8/R3K3',van:'a1',naar:'a7',p:'r',k:'w',sl:'p',soort:'slaan',bpm:130,kleur:'#21e6c1'},!mob);for(const t of[F.drop-.2,F.drop+.1]){F.render(t);await new Promise(f=>setTimeout(f,30))}F.weg()}catch{}})();
 function klein(bord,o,T,stil){const el=bord?.el;if(!el||!el.clientWidth)return o.fout?.(stil);const rg=RANG[o.soort],x0=o.naar.charCodeAt(0)-97,y0=8-o.naar[1],[z,w]=bord.om?[7-x0,7-y0]:[x0,y0],kort=rg>1,duur=kort?1500:480,d=document.createElement('div');d.className='ed';d.setAttribute('aria-hidden','true');d.style.cssText=`--ek:${T.kleur};--px:${z*12.5+6.25}%;--py:${w*12.5+6.25}%;--eb:${el.clientWidth}px`;
  d.innerHTML=(kort?'<div class="lg vig"></div>':'')+`<div class="rg" style="left:${z*12.5}%;top:${w*12.5}%"></div><div class="st${kort?' gl':''}">${stuk(o.p,o.k)}</div>${kort?`<div class="tx" style="${w<4?'bottom':'top'}:14%">${{slaan:'Geslagen!',schaak:'Schaak!',mat:'Schaakmat',bril:'Briljant!!',gew:'Geweldig!'}[o.soort]}</div>`:''}`;el.append(d);const X=nu={el:d,rang:rg},q=s=>d.querySelector(s),an=(e,k,t)=>e.animate(k,{fill:'both',easing:'ease-out',duration:t});
- if(o.geluid){Ac();if(kort){if(!beat&&T.yt)startYt(T,0,o.door).then(m=>{if(!m)return;if(nu===X)X.mz=m;else m.weg()});else if(!beat)X.mz=start(T,0,1.5,ac.currentTime+.02,{},o.door)}else tik(ac,lim,700)}
+ if(o.geluid){Ac();if(kort){if(!beat)X.mz=start(T,0,1.5,ac.currentTime+.02,{},o.door)}else tik(ac,lim,700)}
  an(q('.rg'),[{transform:'scale(.6)',opacity:1},{transform:`scale(${kort?5:2.4})`,opacity:0}],kort?700:480);const b=`translate(${z*100}%,${w*100}%)`;an(q('.st'),stil?[{transform:b},{transform:b}]:[{transform:b+' scale(1)'},{transform:b+` scale(${kort?1.9:1.3})`,offset:.22},{transform:b+` scale(${kort?1.6:1.1})`,offset:.7},{transform:b+' scale(1)'}],duur);
  if(kort){an(q('.vig'),[{opacity:0},{opacity:.85,offset:.12},{opacity:.8,offset:.75},{opacity:0}],duur);an(q('.tx'),[{opacity:0,transform:stil?'none':'scale(2.2) skewX(-7deg)'},{opacity:1,transform:'skewX(-7deg)',offset:.15},{opacity:1,transform:'scale(1.05) skewX(-7deg)',offset:.8},{opacity:0,transform:'scale(1.1) skewX(-7deg)'}],duur);if(!stil)schud(q('.st').firstChild,3)}
  X.t=setTimeout(()=>nu===X&&stopEdit(),duur+30)}
@@ -61,7 +56,7 @@ async function film(o,T,anders){const X=nu={film:true,rang:RANG[o.soort]};let F=
   F=Film(D.firstChild,...pas(),{...o,bpm:T.bpm,kleur:T.kleur},!mob);const dicht=e=>{e.preventDefault();e.stopPropagation();if(nu===X)stopEdit()},mt=()=>{[w,h]=vol();F.maat(...pas())},tk=e=>{if(/^(Escape|Enter| )$/.test(e.key))dicht(e)};let af=false;X.op=()=>{af=true;removeEventListener('resize',mt);removeEventListener('keydown',tk,true);F.weg()};d.addEventListener('pointerdown',e=>e.preventDefault());d.addEventListener('click',dicht);addEventListener('resize',mt);addEventListener('keydown',tk,true);
   // Alles één keer tekenen vóór het begin, anders hapert de drop.
   const bg=F.begin;for(const t of[bg+.3,F.drop+.1]){F.render(t);await new Promise(f=>setTimeout(f,0));if(nu!==X)return}
-  const b=F.beat,mat=o.soort==='mat';let nul=0,ytL=null;if(o.geluid&&T.yt){ytL=await startYt(T,F.drop-bg,o.door&&!mat);if(nu!==X){ytL?.weg();return}if(!ytL)T={...TR[0],kleur:T.kleur}}if(ytL){X.mz=ytL;Ac();const d=dropVan(T.id);nul=tijdYt()-Math.max(0,d-(F.drop-bg))}else if(o.geluid){Ac();nul=ac.currentTime+.06;X.mz=start(T,F.drop-bg,F.eind-bg,nul,{glas:!!o.sl,cuts:[2,3,4,5].map(n=>F.drop-bg+n*b),...(mat?{val:F.drop+b*6,klap:F.drop+b*8.8}:{})},o.door&&!mat)}const p0=performance.now()+(ytL?-nul*1000:60),klok=()=>!ytL&&o.geluid&&ac.state==='running'?ac.currentTime-nul:(performance.now()-p0)/1000;d.style.visibility='';
+  const b=F.beat,mat=o.soort==='mat';let nul=0;if(o.geluid){Ac();nul=ac.currentTime+.06;X.mz=start(T,F.drop-bg,F.eind-bg,nul,{glas:!!o.sl,cuts:[2,3,4,5].map(n=>F.drop-bg+n*b),...(mat?{val:F.drop+b*6,klap:F.drop+b*8.8}:{})},o.door&&!mat)}const p0=performance.now()+60,klok=()=>o.geluid&&ac.state==='running'?ac.currentTime-nul:(performance.now()-p0)/1000;d.style.visibility='';
   let n=0,som=0,vr=0;const slam=(e,v,du,u)=>{const aan=v>=0&&v<du;e.style.opacity=aan?1:0;if(aan){const k=Math.max(0,1-v*9)*10+Math.exp(-(u/b%1)*6)*4;e.style.transform=`scale(${1+1.6*Math.exp(-v*16)+v*.05}) skewX(-7deg)`;e.style.textShadow=`${-k-2}px 0 #ff1744,${k+2}px 0 #00e5ff,0 0 24px var(--ek)`}};
   const lus=nw=>{if(af||nu!==X)return;const t=bg+Math.max(0,klok());if(t>=F.eind)return stopEdit();F.render(t);const u=t-F.drop;if(o.soort==='slaan'){slam(b1,u-b,b*3.3,u);slam(b2,u-b*2,b*2.3,u)}else{slam(b1,u-b*2,b*2,u);slam(b2,u-b*(mat?9:5),b*2.6,u)}if(vr){som+=nw-vr;if(++n===14){if(som/n>40&&sc*w>330){sc*=.62;F.maat(...pas())}n=som=0}}vr=nw;requestAnimationFrame(lus)};requestAnimationFrame(lus)}
  catch(e){console.warn('Film lukt niet op dit toestel',e);const was=nu===X;if(was)stopEdit();if(was)anders()}}
