@@ -1,6 +1,6 @@
 // Edits bij goede zetten. Bij mat en briljante zetten een 3D-film (cinema.js), bij schaak en geweldige zetten een korte versie op het bord.
 import{stuk}from'./bord.js?v=6';import{speel,tik,kras,TR}from'./muziek.js?v=2';
-import{YTR,ytId,klaarzetten,speelYt,stopYt,zachtYt,tijdYt,kan,hoor}from'./yt.js?v=1';
+import{YTR,ytId,klaarzetten,speelYt,stopYt,zachtYt,tijdYt,kan,hoor,reden}from'./yt.js?v=2';
 export{TR,YTR,ytId,klaarzetten};
 let ac,lim,eigen=null,nu=null,mod=null;
 const Ac=()=>{if(!ac){ac=new AudioContext();lim=ac.createGain();lim.gain.value=.6;lim.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
@@ -16,9 +16,9 @@ function start(T,d,eind,t0,x,door){if(!door){stopBeat();return geluid(T,d,eind,t
 let yt={online:false,drops:{},eigen:''};export const ytZet=(o,bewaar)=>{yt=o;hoor((id,t)=>{yt.drops[id]=t;bewaar()},()=>{stopEdit();stopBeat();stopYt()})};
 export const dropVan=id=>yt.drops[id]??15;
 const ytT=id=>({...(YTR.find(x=>x.id===id)||{id,naam:'Mijn YouTube-nummer',kleur:'#ff2e63',bpm:130}),yt:true});
-async function startYt(T,aanloop,door){stopBeat();const d=dropVan(T.id);if(!await speelYt(T.id,Math.max(0,d-aanloop),d,door))return null;const mz={zacht:zachtYt,weg(hard){stopYt(!hard)}};if(door)beat={mz,T};return{weg(){if(!door)stopYt(true);else if(beat?.mz===mz)zachtYt()}}}
+async function startYt(T,aanloop,door,wacht,blijf){stopBeat();const d=dropVan(T.id);if(!await speelYt(T.id,Math.max(0,d-aanloop),d,door,wacht,blijf))return null;const mz={zacht:zachtYt,weg(hard){stopYt(!hard)}};if(door)beat={mz,T};return{weg(){if(!door)stopYt(true);else if(beat?.mz===mz)zachtYt()}}}
 // Luisteren zonder film.
-export function luister(t,fout){Ac();if(beat)return stopBeat();const T=kiesT(t);if(T.yt)return startYt(T,3,true).then(x=>{if(!x){stopBeat();fout?.()}});start(T,0,9,ac.currentTime+.05,{},true)}
+export function luister(t,fout){Ac();if(beat)return stopBeat();const T=kiesT(t);if(T.yt)return startYt(T,3,true,10000,true).then(x=>{if(!x)fout?.(reden())});start(T,0,9,ac.currentTime+.05,{},true)}
 /* ---- Eigen nummer: blijft op dit toestel ---- */
 const DB=()=>new Promise((f,r)=>{const q=indexedDB.open('vrijzet-phonk',1);q.onupgradeneeded=()=>q.result.createObjectStore('n');q.onsuccess=()=>f(q.result);q.onerror=()=>r(q.error)});
 const db=async(m,...a)=>{const d=await DB();return new Promise((f,r)=>{const q=d.transaction('n','readwrite').objectStore('n')[m](...a);q.onsuccess=()=>f(q.result);q.onerror=()=>r(q.error)})};
